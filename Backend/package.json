@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "jest --setupFiles dotenv/config --setupFilesAfterEnv ./tests/setup.js"
   },
   "keywords": [],
   "author": "",
@@ -12,9 +12,14 @@
   "type": "commonjs",
   "dependencies": {
     "@imagekit/nodejs": "^7.15.0",
+    "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "mongoose": "^9.13.3",
     "multer": "^2.5.0"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2",
+    "supertest": "^7.3.2"
   }
 }
