@@ -10,7 +10,10 @@ app.use(cors({
 
 }))
 
+app.use(express.static('public'));
+
 app.use('/api/post', postRoute);
+
 app.use((err, req, res, next) => {
     console.log('Hello');
     console.error(err);
