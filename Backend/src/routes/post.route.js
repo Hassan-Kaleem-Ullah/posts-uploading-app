@@ -23,5 +23,6 @@ const fileMiddleware = multer({
 
 router.post('/upload', fileMiddleware.single('image'), postController.uploadPost);
 router.get('/getPosts', postController.getPosts);
+router.delete('/:id', postController.deletePosts); 
 
 module.exports = router;

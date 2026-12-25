@@ -8,6 +8,7 @@ const App = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const imageInputRef = useRef(null);
+  const [noPosts, setNoPosts] = useState("");
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -36,7 +37,7 @@ const App = () => {
     formData.append("image", image);
 
     try {
-      await axios.post("http://localhost:3000/api/post/upload", formData);
+      await axios.post("/api/post/upload", formData);
       await getPosts();
       setLoading(false);
       setImage(null);
@@ -52,9 +53,7 @@ const App = () => {
 
   async function getPosts() {
     try {
-      const response = await axios.get(
-        "http://localhost:3000/api/post/getPosts",
-      );
+      const response = await axios.get("/api/post/getPosts");
       setPosts(response.data.posts);
     } catch (error) {
       console.error(error);
@@ -65,6 +64,15 @@ const App = () => {
   useEffect(() => {
     getPosts();
   }, []);
+
+  const deletePost = async (id) => {
+    try {
+      await axios.delete(`/api/post/${id}`);
+      setPosts((prevPosts) => prevPosts.filter((post) => post._id !== id));
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   return (
     <main className="min-h-screen bg-slate-100 flex justify-center px-4 py-10">
@@ -156,24 +164,40 @@ const App = () => {
             )}
 
             <div className="space-y-6">
-              {posts.map((post) => (
-                <article
-                  key={post._id}
-                  className="overflow-hidden rounded-2xl border border-slate-200 bg-white"
-                >
-                  <img
-                    src={post.imageUrl}
-                    alt={post.caption || "Uploaded post"}
-                    className="w-full aspect-square object-cover"
-                  />
+              {posts.length > 0 ? (
+                <div>
+                  {posts.map((post) => (
+                    <article
+                      key={post._id}
+                      className="overflow-hidden rounded-2xl border border-slate-200 bg-white"
+                    >
+                      <img
+                        src={post.imageUrl}
+                        alt={post.caption || "Uploaded post"}
+                        className="w-full aspect-square object-cover"
+                      />
 
-                  <div className="p-4">
-                    <p className="text-sm leading-relaxed text-slate-700">
-                      {post.caption}
-                    </p>
-                  </div>
-                </article>
-              ))}
+                      <div className="p-4 flex justify-between">
+                        <p className="text-sm leading-relaxed text-slate-700">
+                          {post.caption}
+                        </p>
+                        <button
+                          className="text-red-600 py-2 px-2 hover:bg-red-400 rounded transition-colors duration-300"
+                          onClick={() => {
+                            deletePost(post._id);
+                          }}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-center text-slate-400 text-lg font-medium py-12">
+                  No Posts Yet
+                </p>
+              )}
             </div>
           </section>
         </div>

@@ -42,9 +42,7 @@ async function uploadPost(req, res) {
 }
 
 async function getPosts(req, res, next) {
-
   try {
-
     const page = Math.max(Number(req.query.page) || 1, 1);
     const limit = Math.min(Math.max(Number(req.query.limit) || 10, 1), 50);
 
@@ -64,14 +62,33 @@ async function getPosts(req, res, next) {
       totalPosts,
       totalPages: Math.ceil(totalPosts / limit),
       posts,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
 
+async function deletePosts(req, res) {
+  try {
+    const { id } = req.params;
+    const dltPost = await postModel.findByIdAndDelete(id);
+
+    if (!dltPost) {
+      return res.status(404).json({
+        msg: "Post not found",
+      });
+    }
+
+    res.status(200).json({
+      msg: "Post deleted successfully",
     });
 
   } catch (error) {
-
-    next(error);
+    console.error(error);
+    return res.status(500).json({
+      msg: 'Internal server error'
+    })
   }
-
 }
 
-module.exports = { uploadPost, getPosts };
+module.exports = { uploadPost, getPosts, deletePosts };
